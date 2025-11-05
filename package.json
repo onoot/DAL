@@ -1,0 +1,17 @@
+{
+  "name": "task-service",
+  "module": "src/infrastructure/app.ts",
+  "scripts": {
+    "dev": "bun run --watch src/infrastructure/app.ts",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0",
+    "bun-types": "latest"
+  },
+  "dependencies": {
+    "@elysiajs/cors": "^1.4.0",
+    "redis": "^5.9.0"
+  }
+}
