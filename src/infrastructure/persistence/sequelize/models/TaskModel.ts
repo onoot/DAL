@@ -5,12 +5,12 @@ export class TaskModel extends Model {
   declare title: string;
   declare description: string | null;
   declare dueDate: Date | null;
-  declare status: 'pending' | 'completed';
+  declare status: string;
   declare createdAt: Date;
   declare updatedAt: Date;
 
   static initModel(sequelize: Sequelize) {
-    this.init({
+    TaskModel.init({
       id: {
         type: DataTypes.INTEGER,
         autoIncrement: true,
@@ -18,19 +18,30 @@ export class TaskModel extends Model {
       },
       title: {
         type: DataTypes.STRING(255),
-        allowNull: false
+        allowNull: false,
+        validate: {
+          notEmpty: true,
+          len: [1, 255]
+        }
       },
       description: {
         type: DataTypes.TEXT,
-        allowNull: true
+        allowNull: true,
+        validate: {
+          len: [0, 1000]
+        }
       },
       dueDate: {
         type: DataTypes.DATE,
         allowNull: true
       },
       status: {
-        type: DataTypes.ENUM('pending', 'completed'),
-        defaultValue: 'pending'
+        type: DataTypes.STRING,
+        defaultValue: 'pending',
+        allowNull: false,
+        validate: {
+          isIn: [['pending', 'completed']]
+        }
       }
     }, {
       sequelize,
@@ -40,5 +51,7 @@ export class TaskModel extends Model {
       createdAt: 'createdAt',
       updatedAt: 'updatedAt'
     });
+
+    return TaskModel;
   }
 }

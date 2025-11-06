@@ -4,9 +4,15 @@ export class DeleteTaskUseCase {
   constructor(private taskRepo: ITaskRepository) {}
 
   async execute(id: number): Promise<boolean> {
-    if (!id) {
-      throw new Error('ID is required');
+    if (!id || id <= 0) {
+      throw new Error('Valid ID is required');
     }
-    return this.taskRepo.delete(id);
+
+    const existingTask = await this.taskRepo.findById(id);
+    if (!existingTask) {
+      return false;
+    }
+
+    return await this.taskRepo.delete(id);
   }
 }

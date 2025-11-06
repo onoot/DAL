@@ -1,38 +1,46 @@
 import { Task } from '../../domain/entities/Task';
-import { DueDate } from '../../domain/value-objects/DueDate';
 import { ITaskRepository } from '../../domain/repositories/ITaskRepository';
 import { INotificationService } from '../../domain/services/INotificationService';
-import { CreateTaskDTO } from '../dto/CreateTaskDTO';
 
 export class CreateTaskUseCase {
   constructor(
-    private taskRepo: ITaskRepository,
+    private taskRepository: ITaskRepository,
     private notificationService: INotificationService
   ) {}
 
-  async execute(data: CreateTaskDTO): Promise<Task> {
-    const dueDateVO = data.dueDate ? new DueDate(data.dueDate) : null;
-    const dueDate = dueDateVO?.getValue() ?? null;
+  async execute(taskData: {
+    title: string;
+    description?: string;
+    dueDate?: string;
+    status?: 'pending' | 'completed';
+  }): Promise<Task> {
+    console.log('🎯 CreateTaskUseCase: Creating task with data:', taskData);
 
-    const taskData = {
-      title: data.title,
-      description: data.description|| null,
-      dueDate,
-      status: 'pending' as const,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
+    const task = new Task(
+      0, 
+      taskData.title,
+      taskData.description || null,
+      taskData.dueDate ? new Date(taskData.dueDate) : null,
+      taskData.status || 'pending',
+      new Date(), 
+      new Date()  
+    );
 
-    if (!taskData.title) {
-      throw new Error('Title is required');
-    }
+    console.log('🎯 CreateTaskUseCase: Domain task created:', {
+      id: task.id,
+      title: task.title,
+      status: task.status
+    });
 
-    const task = await this.taskRepo.create(taskData);
+    const savedTask = await this.taskRepository.save(task);
     
-    if (task.isDueSoon()) {
-      await this.notificationService.enqueueDueTaskNotification(task).catch(console.error);
-    }
+    console.log('🎯 CreateTaskUseCase: Task saved with ID:', savedTask.id);
 
-    return task;
+    if (savedTask.isDueSoon()) {
+      console.log('🎯 CreateTaskUseCase: Task is due soon, enqueuing notification');
+      await this.notificationService.enqueueDueTaskNotification(savedTask);
+    }
+    
+    return savedTask;
   }
 }
